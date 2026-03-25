@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPL Mega Auction 2025 — Live Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #050810;
+  --bg-card: #0d1117;
+  --bg-panel: #111827;
+  --accent-blue: #00d4ff;
+  --accent-gold: #ffd700;
+  --accent-red: #ff3b5c;
+  --accent-green: #00ff87;
+  --text-primary: #f0f4ff;
+  --text-muted: #6b7a99;
+  --border: rgba(0, 212, 255, 0.15);
+  --glow-blue: 0 0 20px rgba(0, 212, 255, 0.4);
+  --glow-gold: 0 0 20px rgba(255, 215, 0, 0.4);
+  --glow-red: 0 0 20px rgba(255, 59, 92, 0.4);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 212, 255, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(255, 59, 92, 0.05) 0%, transparent 50%);
+}
+
+/* ─── SCANLINE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ─── LOBBY SCREEN ─── */
+#lobby {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.logo-area {
+  text-align: center;
+  margin-bottom: 40px;
+  animation: fadeInDown 0.8s ease;
+}
+
+.logo-ipl {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: 900;
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, #ffd700 0%, #ff6b00 40%, #ff3b5c 70%, #00d4ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.3));
+}
+
+.logo-sub {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 8px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.lobby-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: 0 0 60px rgba(0, 212, 255, 0.05), inset 0 1px 0 rgba(255,255,255,0.05);
+  animation: fadeInUp 0.8s ease 0.2s both;
+}
+
+.lobby-card h2 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent-blue);
+  margin-bottom: 24px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.form-group input, .form-group select {
+  width: 100%;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--text-primary);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  transition: all 0.2s;
+  outline: none;
+}
+
+.form-group input:focus, .form-group select:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+}
+
+.form-group select option { background: #1a2035; }
+
+.btn-primary {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #0077ff, #00d4ff);
+  border: none;
+  border-radius: 12px;
+  color: #000;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: var(--glow-blue); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-danger {
+  background: linear-gradient(135deg, #c0392b, #ff3b5c);
+  color: #fff;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #b8860b, #ffd700);
+  color: #000;
+}
+
+.btn-green {
+  background: linear-gradient(135deg, #00a86b, #00ff87);
+  color: #000;
+}
+
+.players-preview {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.players-preview h3 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.preview-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  font-family: 'Rajdhani', sans-serif;
+}
+
+.badge-bat { background: rgba(0, 212, 255, 0.15); color: var(--accent-blue); border: 1px solid rgba(0, 212, 255, 0.3); }
+.badge-bowl { background: rgba(255, 59, 92, 0.15); color: var(--accent-red); border: 1px solid rgba(255, 59, 92, 0.3); }
+.badge-ar { background: rgba(255, 215, 0, 0.15); color: var(--accent-gold); border: 1px solid rgba(255, 215, 0, 0.3); }
+.badge-wk { background: rgba(0, 255, 135, 0.15); color: var(--accent-green); border: 1px solid rgba(0, 255, 135, 0.3); }
+
+/* ─── WAITING ROOM ─── */
+#waitroom {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  display: none;
+}
+
+.waitroom-inner {
+  text-align: center;
+  max-width: 700px;
+  width: 100%;
+}
+
+.waitroom-inner h2 {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.5rem;
+  color: var(--accent-gold);
+  margin-bottom: 8px;
+  letter-spacing: 3px;
+}
+
+.waitroom-inner p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 32px;
+}
+
+.teams-waiting {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.team-waiting-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 12px;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.team-waiting-card.active {
+  border-color: var(--accent-green);
+  box-shadow: 0 0 15px rgba(0, 255, 135, 0.2);
+}
+
+.team-waiting-card .team-initial {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0077ff, #00d4ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  font-size: 1.2rem;
+  margin: 0 auto 8px;
+}
+
+.team-waiting-card .team-name-wait {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.team-waiting-card .team-status {
+  font-size: 0.65rem;
+  color: var(--accent-green);
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+
+.admin-controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.admin-badge {
+  display: inline-block;
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  color: var(--accent-gold);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+  font-family: 'Rajdhani', sans-serif;
+  text-transform: uppercase;
+}
+
+/* ─── MAIN AUCTION UI ─── */
+#auction {
+  display: none;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+/* TOP BAR */
+.topbar {
+  background: rgba(13, 17, 23, 0.95);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+
+.topbar-logo {
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 3px;
+  background: linear-gradient(135deg, #ffd700, #ff6b00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.topbar-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.my-team-badge {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--accent-blue);
+}
+
+.purse-display {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.purse-display span { color: var(--text-muted); font-size: 0.7rem; font-family: 'Inter', sans-serif; }
+
+/* MAIN LAYOUT */
+.auction-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  grid-template-rows: auto 1fr;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 1100px) {
+  .auction-layout { grid-template-columns: 1fr; }
+  .right-panel { display: none; }
+}
+
+/* CENTER STAGE */
+.center-stage {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* PLAYER CARD */
+.player-stage {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.player-stage::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent-blue), var(--accent-gold), var(--accent-red), transparent);
+}
+
+.lot-number {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.player-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a2a4a, #0d1b2a);
+  border: 3px solid var(--accent-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 2.8rem;
+  position: relative;
+  box-shadow: var(--glow-blue);
+}
+
+.player-flag {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  font-size: 1.2rem;
+}
+
+.player-name-big {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+.player-role-tag {
+  display: inline-block;
+  padding: 5px 16px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-family: 'Rajdhani', sans-serif;
+  margin-bottom: 24px;
+}
+
+.player-origin {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: -16px;
+  margin-bottom: 16px;
+}
+
+/* HAMMER ANIMATION */
+.hammer-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 16, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 10;
+  border-radius: 20px;
+}
+
+.hammer-overlay.active { opacity: 1; pointer-events: all; }
+
+.hammer-text {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 900;
+  letter-spacing: 4px;
+  animation: hammerPulse 0.5s ease-in-out infinite alternate;
+}
+
+.sold-to-text {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+
+.sold-team-name {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  margin-top: 8px;
+}
+
+.sold-price-text {
+  font-family: 'Orbitron', monospace;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent-green);
+  margin-top: 8px;
+}
+
+@keyframes hammerPulse {
+  from { transform: scale(1); text-shadow: 0 0 20px currentColor; }
+  to { transform: scale(1.05); text-shadow: 0 0 40px currentColor, 0 0 60px currentColor; }
+}
+
+/* BID INFO */
+.bid-info-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.bid-stat {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+.bid-stat-label {
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.bid-stat-value {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+/* TIMER */
+.timer-ring-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-ring {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto;
+}
+
+.timer-ring svg {
+  transform: rotate(-90deg);
+}
+
+.timer-ring circle {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.timer-ring .bg { stroke: rgba(255,255,255,0.08); }
+.timer-ring .fg { stroke: var(--accent-blue); transition: stroke-dashoffset 1s linear, stroke 0.3s; }
+.timer-ring .fg.urgent { stroke: var(--accent-red); animation: timerPulse 0.5s ease-in-out infinite alternate; }
+
+@keyframes timerPulse {
+  from { filter: drop-shadow(0 0 4px var(--accent-red)); }
+  to { filter: drop-shadow(0 0 12px var(--accent-red)); }
+}
+
+.timer-number {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* BID BUTTON */
+.bid-action-area {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-bid {
+  padding: 16px 40px;
+  background: linear-gradient(135deg, #0055cc, #00aaff);
+  border: 2px solid var(--accent-blue);
+  border-radius: 50px;
+  color: #fff;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+  box-shadow: var(--glow-blue);
+  animation: bidPulse 2s ease-in-out infinite;
+}
+
+@keyframes bidPulse {
+  0%, 100% { box-shadow: 0 0 15px rgba(0, 212, 255, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(0, 212, 255, 0.6), 0 0 50px rgba(0, 212, 255, 0.2); }
+}
+
+.btn-bid:hover:not(:disabled) { transform: scale(1.05); }
+.btn-bid:active:not(:disabled) { transform: scale(0.97); }
+
+.btn-bid:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  animation: none;
+  box-shadow: none;
+}
+
+.btn-rtm {
+  padding: 12px 24px;
+  background: transparent;
+  border: 2px solid var(--accent-gold);
+  border-radius: 50px;
+  color: var(--accent-gold);
+  font-family: 'Orbitron', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-rtm:hover:not(:disabled) { background: rgba(255, 215, 0, 0.1); box-shadow: var(--glow-gold); }
+.btn-rtm:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* BID INCREMENT INFO */
+.increment-note {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+/* SQUADS GRID */
+.squads-section {
+  padding: 0 24px 24px;
+}
+
+.squads-section h3 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.squads-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.squad-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.squad-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: var(--team-color, var(--accent-blue));
+  opacity: 0.6;
+}
+
+.squad-card:hover {
+  border-color: rgba(255,255,255,0.2);
+  transform: translateY(-2px);
+}
+
+.squad-card.is-me {
+  border-color: rgba(0, 212, 255, 0.4);
+  background: rgba(0, 212, 255, 0.03);
+}
+
+.squad-card.high-bidder {
+  border-color: rgba(255, 215, 0, 0.5);
+  animation: cardGlow 1s ease-in-out infinite alternate;
+}
+
+@keyframes cardGlow {
+  from { box-shadow: 0 0 10px rgba(255, 215, 0, 0.15); }
+  to { box-shadow: 0 0 20px rgba(255, 215, 0, 0.35); }
+}
+
+.squad-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.squad-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  font-size: 1rem;
+  flex-shrink: 0;
+  background: var(--team-color, var(--accent-blue));
+  color: #000;
+}
+
+.squad-name {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.squad-me-tag {
+  font-size: 0.6rem;
+  color: var(--accent-blue);
+  letter-spacing: 1px;
+}
+
+.squad-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  text-align: center;
+}
+
+
+.squad-stat-val {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.squad-stat-lbl {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* RIGHT PANEL */
+.right-panel {
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  grid-row: 1 / 3;
+}
+
+.panel-section {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  animation: liveBlink 1s ease-in-out infinite;
+}
+
+@keyframes liveBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+/* BID TICKER */
+.bid-ticker {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bid-ticker::-webkit-scrollbar { width: 4px; }
+.bid-ticker::-webkit-scrollbar-track { background: transparent; }
+.bid-ticker::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.tick-item {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  animation: tickIn 0.4s ease;
+  border-left: 3px solid var(--accent-blue);
+}
+
+.tick-item.sold-tick { border-left-color: var(--accent-green); }
+.tick-item.unsold-tick { border-left-color: var(--text-muted); }
+.tick-item.rtm-tick { border-left-color: var(--accent-gold); }
+
+@keyframes tickIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.tick-team {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  color: var(--accent-blue);
+}
+
+.tick-amount {
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
+  color: var(--accent-gold);
+  font-size: 0.75rem;
+}
+
+.tick-time {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* AUCTION PROGRESS */
+.progress-bar-wrap {
+  height: 4px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-gold));
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* ADMIN PANEL */
+.admin-panel {
+  position: fixed;
+  top: 70px;
+  right: 20px;
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 14px;
+  padding: 20px;
+  width: 220px;
+  z-index: 200;
+  box-shadow: var(--glow-gold);
+  display: none;
+}
+
+.admin-panel.visible { display: block; }
+
+.admin-panel h4 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin-bottom: 12px;
+}
+
+.admin-btn {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.03);
+  color: var(--text-primary);
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+  text-align: left;
+}
+
+.admin-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); }
+.admin-btn-red:hover { background: rgba(255, 59, 92, 0.1) !important; border-color: var(--accent-red) !important; color: var(--accent-red) !important; }
+.admin-btn-gold:hover { background: rgba(255, 215, 0, 0.1) !important; border-color: var(--accent-gold) !important; color: var(--accent-gold) !important; }
+.admin-btn-green:hover { background: rgba(0, 255, 135, 0.1) !important; border-color: var(--accent-green) !important; color: var(--accent-green) !important; }
+
+.admin-toggle-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #b8860b, #ffd700);
+  border: none;
+  cursor: pointer;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--glow-gold);
+  z-index: 199;
+  transition: all 0.2s;
+  display: none;
+}
+
+.admin-toggle-btn:hover { transform: scale(1.1); }
+
+/* SQUAD DETAIL MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.active { opacity: 1; pointer-events: all; }
+
+.modal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 28px;
+  transform: translateY(20px);
+  transition: transform 0.3s;
+}
+
+.modal-overlay.active .modal-card { transform: translateY(0); }
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.modal-header h3 {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.1rem;
+  color: var(--accent-blue);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal-close:hover { color: var(--text-primary); }
+
+.squad-section {
+  margin-bottom: 20px;
+}
+
+.squad-section-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.player-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 0.88rem;
+}
+
+.player-list-name { font-family: 'Rajdhani', sans-serif; font-weight: 600; }
+.player-list-price { font-family: 'Orbitron', monospace; font-size: 0.75rem; color: var(--accent-gold); }
+
+/* END SCREEN */
+#endscreen {
+  display: none;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+#endscreen h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, #ffd700, #ff6b00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 12px;
+}
+
+#endscreen p {
+  color: var(--text-muted);
+  margin-bottom: 40px;
+  font-size: 1rem;
+}
+
+.winner-podium {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+}
+
+.podium-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  min-width: 160px;
+  text-align: center;
+}
+
+.podium-rank {
+  font-family: 'Orbitron', monospace;
+  font-size: 2rem;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.podium-1 { border-color: rgba(255, 215, 0, 0.5); }
+.podium-1 .podium-rank { color: var(--accent-gold); }
+.podium-2 { border-color: rgba(192, 192, 192, 0.3); }
+.podium-2 .podium-rank { color: #c0c0c0; }
+.podium-3 .podium-rank { color: #cd7f32; }
+
+.export-btns {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.export-btn {
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+
+/* NOTIFICATIONS */
+.notif-container {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.notif {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  animation: notifIn 0.4s ease, notifOut 0.4s ease 2.6s forwards;
+}
+
+.notif-success { border-color: var(--accent-green); color: var(--accent-green); }
+.notif-error { border-color: var(--accent-red); color: var(--accent-red); }
+.notif-info { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+@keyframes notifIn {
+  from { opacity: 0; transform: translateY(-20px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes notifOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-10px) scale(0.95); }
+}
+
+/* PAUSED OVERLAY */
+.paused-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  display: none;
+  backdrop-filter: blur(4px);
+}
+
+.paused-box {
+  font-family: 'Orbitron', monospace;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--accent-gold);
+  letter-spacing: 6px;
+  animation: pausedPulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes pausedPulse {
+  from { opacity: 0.6; }
+  to { opacity: 1; filter: drop-shadow(0 0 20px var(--accent-gold)); }
+}
+
+/* CONFETTI */
+.confetti-piece {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  animation: confettiFall linear forwards;
+  pointer-events: none;
+  z-index: 600;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* UTILITY ANIMATIONS */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* PLAYER STATS STARS */
+.player-stars {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin: 8px 0 16px;
+}
+
+.star { color: var(--accent-gold); font-size: 0.9rem; }
+.star.empty { color: rgba(255, 215, 0, 0.2); }
+
+/* UNSOLD OVERLAY */
+.unsold-overlay-text { color: var(--accent-red) !important; }
+
+/* STATUS BAR */
+.status-banner {
+  background: rgba(0, 212, 255, 0.05);
+  border: 1px solid rgba(0, 212, 255, 0.15);
+  border-radius: 10px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.status-item strong {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.8rem;
+  color: var(--accent-blue);
+}
+
+/* MOBILE BID TICKER */
+.mobile-ticker {
+  display: none;
+  padding: 0 24px 16px;
+}
+
+@media (max-width: 1100px) {
+  .mobile-ticker { display: block; }
+}
+
+.mobile-ticker-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.mobile-tick {
+  flex-shrink: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATION CONTAINER -->
+<div class="notif-container" id="notifContainer"></div>
+
+<!-- PAUSED OVERLAY -->
+<div class="paused-overlay" id="pausedOverlay">
+  <div class="paused-box">⏸ PAUSED</div>
+</div>
+
+<!-- ─── LOBBY ─── -->
+<div id="lobby">
+  <div class="logo-area">
+    <div class="logo-ipl">IPL MEGA AUCTION</div>
+    <div class="logo-sub">2025 Live Simulator</div>
+  </div>
+  <div class="lobby-card">
+    <h2>⚡ Join The Auction</h2>
+    <div class="form-group">
+      <label>Your Team Name</label>
+      <input type="text" id="teamNameInput" placeholder="e.g. Mumbai Indians" maxlength="24">
+    </div>
+    <div class="form-group">
+      <label>Join As</label>
+      <select id="roleSelect">
+        <option value="player">Team Owner</option>
+        <option value="admin">Admin (First Joiner)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Auction Room ID</label>
+      <input type="text" id="roomIdInput" placeholder="Enter room ID or leave blank" maxlength="12">
+    </div>
+    <button class="btn-primary" onclick="joinLobby()">🏏 Enter Auction Room</button>
+
+    <div class="players-preview">
+      <h3>📋 Player Pool Preview</h3>
+      <div class="preview-badges" id="previewBadges"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── WAIT ROOM ─── -->
+<div id="waitroom">
+  <div class="waitroom-inner">
+    <div id="adminBadgeArea"></div>
+    <h2>🏟️ AUCTION LOBBY</h2>
+    <p id="waitroomSubtitle">Waiting for all teams to join... Admin will start the auction.</p>
+    <div class="teams-waiting" id="teamsWaiting"></div>
+    <div class="admin-controls" id="adminControls" style="display:none">
+      <button class="btn-primary btn-green" style="width:auto;padding:14px 32px;" onclick="startAuction()">🚀 Start Auction</button>
+      <button class="btn-primary btn-danger" style="width:auto;padding:14px 32px;" onclick="resetAll()">🔄 Reset</button>
+    </div>
+    <p id="waitingHint" style="color:var(--text-muted);font-size:0.8rem;margin-top:16px;"></p>
+  </div>
+</div>
+
+<!-- ─── MAIN AUCTION ─── -->
+<div id="auction">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">IPL AUCTION</div>
+    <div class="topbar-info">
+      <div class="my-team-badge" id="topTeamName">—</div>
+      <div class="purse-display" id="topPurse"><span>PURSE: </span>₹<span id="topPurseVal">2000</span></div>
+    </div>
+  </div>
+
+  <div class="auction-layout">
+    <!-- CENTER -->
+    <div class="center-stage">
+      <!-- STATUS BANNER -->
+      <div class="status-banner">
+        <div class="status-item">
+          <span>PLAYER</span>
+          <strong id="statusPlayerNum">1 / —</strong>
+        </div>
+        <div class="status-item">
+          <span>SOLD</span>
+          <strong id="statusSold" style="color:var(--accent-green)">0</strong>
+        </div>
+        <div class="status-item">
+          <span>UNSOLD</span>
+          <strong id="statusUnsold" style="color:var(--accent-red)">0</strong>
+        </div>
+        <div class="status-item">
+          <span>REMAINING</span>
+          <strong id="statusRemaining">—</strong>
+        </div>
+        <div class="progress-bar-wrap" style="flex:1;min-width:100px;margin-top:0;">
+          <div class="progress-bar-fill" id="auctionProgress" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- PLAYER CARD -->
+      <div class="player-stage">
+        <div class="hammer-overlay" id="hammerOverlay">
+          <div class="hammer-text" id="hammerText">⚡ SOLD!</div>
+          <div class="sold-to-text">SOLD TO</div>
+          <div class="sold-team-name" id="soldTeamName">—</div>
+          <div class="sold-price-text" id="soldPriceText">₹0</div>
+        </div>
+        <div class="lot-number" id="lotNumber">LOT #001</div>
+        <div class="player-avatar" id="playerAvatar">🏏</div>
+        <div class="player-name-big" id="playerNameBig">Waiting...</div>
+        <div class="player-origin" id="playerOrigin"></div>
+        <div class="player-role-tag badge-bat" id="playerRoleTag">BATSMAN</div>
+        <div class="player-stars" id="playerStars"></div>
+
+        <div class="bid-info-row">
+          <div class="bid-stat">
+            <div class="bid-stat-label">Base Price</div>
+            <div class="bid-stat-value" id="basePriceVal" style="color:var(--text-muted)">—</div>
+          </div>
+          <div class="bid-stat">
+            <div class="bid-stat-label">Current Bid</div>
+            <div class="bid-stat-value" id="currentBidVal" style="color:var(--accent-gold)">—</div>
+          </div>
+          <div class="bid-stat timer-ring-wrap">
+            <div class="bid-stat-label">Time Left</div>
+            <div class="timer-ring">
+              <svg viewBox="0 0 60 60" width="60" height="60">
+                <circle class="bg" cx="30" cy="30" r="26"/>
+                <circle class="fg" id="timerCircle" cx="30" cy="30" r="26"
+                  stroke-dasharray="163.36" stroke-dashoffset="0"/>
+              </svg>
+              <div class="timer-number" id="timerNum">15</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bid-action-area" style="margin-top:20px;">
+          <div>
+            <button class="btn-bid" id="bidBtn" onclick="placeBid()">🔨 BID +20</button>
+            <div class="increment-note" style="margin-top:8px;" id="nextBidNote">Next bid: —</div>
+          </div>
+          <button class="btn-rtm" id="rtmBtn" onclick="useRTM()" style="display:none">⚡ RTM</button>
+        </div>
+
+        <div class="bid-action-area" id="currentBidderArea" style="margin-top:12px;">
+          <span id="currentBidderText" style="font-size:0.8rem;color:var(--text-muted);font-family:'Rajdhani',sans-serif;letter-spacing:1px;font-weight:600;">No bids yet — be the first!</span>
+        </div>
+      </div>
+
+      <!-- MOBILE TICKER -->
+      <div class="mobile-ticker">
+        <div class="panel-title"><div class="live-dot"></div> BID TICKER</div>
+        <div class="mobile-ticker-scroll" id="mobileTicker"></div>
+      </div>
+
+      <!-- SQUADS GRID -->
+      <div class="squads-section">
+        <h3>🏆 All Teams — Live Standings</h3>
+        <div class="squads-grid" id="squadsGrid"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="panel-section">
+        <div class="panel-title">📊 AUCTION PROGRESS</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="rightProgress" style="width:0%"></div>
+        </div>
+        <div class="progress-text">
+          <span id="progressLeft">0 done</span>
+          <span id="progressRight">0 remaining</span>
+        </div>
+      </div>
+      <div class="panel-section">
+        <div class="panel-title"><div class="live-dot"></div> LIVE BID FEED</div>
+      </div>
+      <div class="bid-ticker" id="bidTicker"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── END SCREEN ─── -->
+<div id="endscreen" style="display:flex;display:none;">
+  <h1>🏆 AUCTION COMPLETE!</h1>
+  <p>All players have been auctioned. Final standings below.</p>
+  <div class="winner-podium" id="winnerPodium"></div>
+  <div class="export-btns">
+    <button class="export-btn btn-primary" onclick="exportMySquad()">📥 Export My Squad</button>
+    <button class="export-btn btn-primary btn-gold" onclick="exportMasterSheet()">📊 Export Master Sheet</button>
+    <button class="export-btn btn-primary btn-danger" onclick="resetAll()">🔄 New Auction</button>
+  </div>
+</div>
+
+<!-- SQUAD DETAIL MODAL -->
+<div class="modal-overlay" id="squadModal" onclick="closeSquadModal(event)">
+  <div class="modal-card" id="squadModalCard">
+    <div class="modal-header">
+      <h3 id="modalTeamTitle">Team Name</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalSquadContent"></div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="adminPanel">
+  <h4>⚙️ Admin Controls</h4>
+  <button class="admin-btn admin-btn-gold" onclick="togglePause()">⏸ Pause / Resume</button>
+  <button class="admin-btn admin-btn-red" onclick="undoLastSold()">↩ Undo Last Sale</button>
+  <button class="admin-btn admin-btn-green" onclick="skipPlayer()">⏭ Skip Player</button>
+  <button class="admin-btn" onclick="goToEndScreen()">🏁 End Auction</button>
+  <button class="admin-btn admin-btn-red" onclick="resetAll()">🔄 Full Reset</button>
+</div>
+<button class="admin-toggle-btn" id="adminToggleBtn" onclick="toggleAdminPanel()">⚙️</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// PLAYER DATA — FULL IPL 2025 PLAYER POOL
+// ═══════════════════════════════════════════════════════════════
+const PLAYER_POOL_RAW = [
+  // CSK — Batsmen/WK
+  {n:"Ruturaj Gaikwad",r:"BAT",t:"CSK",o:"IN",star:5,c:"A"},
+  {n:"MS Dhoni",r:"WK",t:"CSK",o:"IN",star:5,c:"A"},
+  {n:"Sanju Samson",r:"WK",t:"CSK",o:"IN",star:5,c:"A"},
+  {n:"Dewald Brevis",r:"BAT",t:"CSK",o:"SA",star:4,c:"B"},
+  {n:"Sarfaraz Khan",r:"BAT",t:"CSK",o:"IN",star:4,c:"B"},
+  {n:"Kartik Sharma",r:"WK",t:"CSK",o:"IN",star:3,c:"C"},
+  {n:"Ayush Mhatre",r:"BAT",t:"CSK",o:"IN",star:3,c:"C"},
+  {n:"Urvil Patel",r:"WK",t:"CSK",o:"IN",star:3,c:"C"},
+  // CSK — All-rounders
+  {n:"Shivam Dube",r:"AR",t:"CSK",o:"IN",star:4,c:"B"},
+  {n:"Prashant Veer",r:"AR",t:"CSK",o:"IN",star:3,c:"C"},
+  {n:"Matthew Short",r:"AR",t:"CSK",o:"AU",star:3,c:"C"},
+  {n:"Zak Foulkes",r:"AR",t:"CSK",o:"ENG",star:3,c:"C"},
+  {n:"Anshul Kamboj",r:"AR",t:"CSK",o:"IN",star:3,c:"C"},
+  {n:"Ramakrishna Ghosh",r:"AR",t:"CSK",o:"IN",star:2,c:"C"},
+  {n:"Aman Khan",r:"AR",t:"CSK",o:"IN",star:2,c:"C"},
+  // CSK — Bowlers
+  {n:"Khaleel Ahmed",r:"BOWL",t:"CSK",o:"IN",star:4,c:"B"},
+  {n:"Noor Ahmad",r:"BOWL",t:"CSK",o:"AFG",star:4,c:"B"},
+  {n:"Nathan Ellis",r:"BOWL",t:"CSK",o:"AU",star:3,c:"C"},
+  {n:"Mukesh Choudhary",r:"BOWL",t:"CSK",o:"IN",star:3,c:"C"},
+  {n:"Rahul Chahar",r:"BOWL",t:"CSK",o:"IN",star:4,c:"B"},
+  {n:"Matt Henry",r:"BOWL",t:"CSK",o:"NZ",star:4,c:"B"},
+  {n:"Akeal Hosein",r:"BOWL",t:"CSK",o:"WI",star:3,c:"C"},
+  {n:"Shreyas Gopal",r:"BOWL",t:"CSK",o:"IN",star:3,c:"C"},
+  {n:"Jamie Overton",r:"BOWL",t:"CSK",o:"ENG",star:3,c:"C"},
+
+  // MI — Batsmen/WK
+  {n:"Rohit Sharma",r:"BAT",t:"MI",o:"IN",star:5,c:"A"},
+  {n:"Suryakumar Yadav",r:"BAT",t:"MI",o:"IN",star:5,c:"A"},
+  {n:"Tilak Varma",r:"BAT",t:"MI",o:"IN",star:4,c:"B"},
+  {n:"Quinton de Kock",r:"WK",t:"MI",o:"SA",star:5,c:"A"},
+  {n:"Ryan Rickelton",r:"WK",t:"MI",o:"SA",star:4,c:"B"},
+  {n:"Robin Minz",r:"WK",t:"MI",o:"IN",star:3,c:"C"},
+  {n:"Danish Malewar",r:"BAT",t:"MI",o:"IN",star:2,c:"C"},
+  // MI — All-rounders
+  {n:"Hardik Pandya",r:"AR",t:"MI",o:"IN",star:5,c:"A"},
+  {n:"Will Jacks",r:"AR",t:"MI",o:"ENG",star:4,c:"B"},
+  {n:"Mitchell Santner",r:"AR",t:"MI",o:"NZ",star:4,c:"B"},
+  {n:"Corbin Bosch",r:"AR",t:"MI",o:"SA",star:3,c:"C"},
+  {n:"Sherfane Rutherford",r:"AR",t:"MI",o:"WI",star:3,c:"C"},
+  {n:"Naman Dhir",r:"AR",t:"MI",o:"IN",star:3,c:"C"},
+  {n:"Raj Angad Bawa",r:"AR",t:"MI",o:"IN",star:3,c:"C"},
+  {n:"Atharva Ankolekar",r:"AR",t:"MI",o:"IN",star:2,c:"C"},
+  // MI — Bowlers
+  {n:"Jasprit Bumrah",r:"BOWL",t:"MI",o:"IN",star:5,c:"A"},
+  {n:"Trent Boult",r:"BOWL",t:"MI",o:"NZ",star:5,c:"A"},
+  {n:"Deepak Chahar",r:"BOWL",t:"MI",o:"IN",star:4,c:"B"},
+  {n:"Mayank Markande",r:"BOWL",t:"MI",o:"IN",star:3,c:"C"},
+  {n:"Shardul Thakur",r:"BOWL",t:"MI",o:"IN",star:4,c:"B"},
+  {n:"Allah Ghazanfar",r:"BOWL",t:"MI",o:"AFG",star:3,c:"C"},
+  {n:"Ashwani Kumar",r:"BOWL",t:"MI",o:"IN",star:2,c:"C"},
+  {n:"Raghu Sharma",r:"BOWL",t:"MI",o:"IN",star:2,c:"C"},
+
+  // KKR — Batsmen/WK
+  {n:"Rinku Singh",r:"BAT",t:"KKR",o:"IN",star:4,c:"B"},
+  {n:"Ajinkya Rahane",r:"BAT",t:"KKR",o:"IN",star:4,c:"B"},
+  {n:"Manish Pandey",r:"BAT",t:"KKR",o:"IN",star:3,c:"B"},
+  {n:"Angkrish Raghuvanshi",r:"BAT",t:"KKR",o:"IN",star:3,c:"C"},
+  {n:"Rahul Tripathi",r:"BAT",t:"KKR",o:"IN",star:3,c:"C"},
+  {n:"Finn Allen",r:"WK",t:"KKR",o:"NZ",star:4,c:"B"},
+  {n:"Tim Seifert",r:"WK",t:"KKR",o:"NZ",star:3,c:"C"},
+  {n:"Tejasvi Dahiya",r:"WK",t:"KKR",o:"IN",star:2,c:"C"},
+  {n:"Rovman Powell",r:"BAT",t:"KKR",o:"WI",star:4,c:"B"},
+  // KKR — All-rounders
+  {n:"Sunil Narine",r:"AR",t:"KKR",o:"WI",star:5,c:"A"},
+  {n:"Cameron Green",r:"AR",t:"KKR",o:"AU",star:4,c:"B"},
+  {n:"Ramandeep Singh",r:"AR",t:"KKR",o:"IN",star:3,c:"C"},
+  {n:"Rachin Ravindra",r:"AR",t:"KKR",o:"NZ",star:4,c:"B"},
+  {n:"Anukul Roy",r:"AR",t:"KKR",o:"IN",star:3,c:"C"},
+  {n:"Sarthak Ranjan",r:"AR",t:"KKR",o:"IN",star:2,c:"C"},
+  {n:"Daksh Kamra",r:"AR",t:"KKR",o:"IN",star:2,c:"C"},
+  // KKR — Bowlers
+  {n:"Varun Chakaravarthy",r:"BOWL",t:"KKR",o:"IN",star:5,c:"A"},
+  {n:"Harshit Rana",r:"BOWL",t:"KKR",o:"IN",star:4,c:"B"},
+  {n:"Vaibhav Arora",r:"BOWL",t:"KKR",o:"IN",star:3,c:"C"},
+  {n:"Umran Malik",r:"BOWL",t:"KKR",o:"IN",star:4,c:"B"},
+  {n:"Matheesha Pathirana",r:"BOWL",t:"KKR",o:"SL",star:4,c:"B"},
+  {n:"Mustafizur Rahman",r:"BOWL",t:"KKR",o:"BD",star:4,c:"B"},
+  {n:"Akash Deep",r:"BOWL",t:"KKR",o:"IN",star:4,c:"B"},
+  {n:"Kartik Tyagi",r:"BOWL",t:"KKR",o:"IN",star:3,c:"C"},
+  {n:"Prashant Solanki",r:"BOWL",t:"KKR",o:"IN",star:2,c:"C"},
+
+  // RCB — Batsmen/WK
+  {n:"Virat Kohli",r:"BAT",t:"RCB",o:"IN",star:5,c:"A"},
+  {n:"Rajat Patidar",r:"BAT",t:"RCB",o:"IN",star:4,c:"B"},
+  {n:"Devdutt Padikkal",r:"BAT",t:"RCB",o:"IN",star:4,c:"B"},
+  {n:"Phil Salt",r:"WK",t:"RCB",o:"ENG",star:4,c:"B"},
+  {n:"Jitesh Sharma",r:"WK",t:"RCB",o:"IN",star:4,c:"B"},
+  {n:"Jordan Cox",r:"WK",t:"RCB",o:"ENG",star:3,c:"C"},
+  {n:"Vihaan Malhotra",r:"BAT",t:"RCB",o:"IN",star:2,c:"C"},
+  // RCB — All-rounders
+  {n:"Krunal Pandya",r:"AR",t:"RCB",o:"IN",star:4,c:"B"},
+  {n:"Jacob Bethell",r:"AR",t:"RCB",o:"ENG",star:4,c:"B"},
+  {n:"Romario Shepherd",r:"AR",t:"RCB",o:"WI",star:3,c:"C"},
+  {n:"Venkatesh Iyer",r:"AR",t:"RCB",o:"IN",star:4,c:"B"},
+  {n:"Swapnil Singh",r:"AR",t:"RCB",o:"IN",star:3,c:"C"},
+  {n:"Mangesh Yadav",r:"AR",t:"RCB",o:"IN",star:3,c:"C"},
+  {n:"Kanishk Chouhan",r:"AR",t:"RCB",o:"IN",star:2,c:"C"},
+  {n:"Vicky Ostwal",r:"AR",t:"RCB",o:"IN",star:3,c:"C"},
+  {n:"Satvik Deswal",r:"AR",t:"RCB",o:"IN",star:2,c:"C"},
+  // RCB — Bowlers
+  {n:"Bhuvneshwar Kumar",r:"BOWL",t:"RCB",o:"IN",star:5,c:"A"},
+  {n:"Josh Hazlewood",r:"BOWL",t:"RCB",o:"AU",star:5,c:"A"},
+  {n:"Yash Dayal",r:"BOWL",t:"RCB",o:"IN",star:3,c:"C"},
+  {n:"Nuwan Thushara",r:"BOWL",t:"RCB",o:"SL",star:3,c:"C"},
+  {n:"Suyash Sharma",r:"BOWL",t:"RCB",o:"IN",star:3,c:"C"},
+  {n:"Rasikh Salam",r:"BOWL",t:"RCB",o:"IN",star:3,c:"C"},
+  {n:"Abhinandan Singh",r:"BOWL",t:"RCB",o:"IN",star:2,c:"C"},
+  {n:"Jacob Duffy",r:"BOWL",t:"RCB",o:"NZ",star:3,c:"C"},
+
+  // GT — Batsmen/WK
+  {n:"Shubman Gill",r:"BAT",t:"GT",o:"IN",star:5,c:"A"},
+  {n:"B. Sai Sudharsan",r:"BAT",t:"GT",o:"IN",star:4,c:"B"},
+  {n:"Jos Buttler",r:"WK",t:"GT",o:"ENG",star:5,c:"A"},
+  {n:"Kumar Kushagra",r:"WK",t:"GT",o:"IN",star:3,c:"C"},
+  {n:"Anuj Rawat",r:"WK",t:"GT",o:"IN",star:3,c:"C"},
+  {n:"Shahrukh Khan",r:"BAT",t:"GT",o:"IN",star:3,c:"C"},
+  {n:"Tom Banton",r:"WK",t:"GT",o:"ENG",star:3,c:"C"},
+  // GT — All-rounders
+  {n:"Rashid Khan",r:"AR",t:"GT",o:"AFG",star:5,c:"A"},
+  {n:"Washington Sundar",r:"AR",t:"GT",o:"IN",star:4,c:"B"},
+  {n:"Rahul Tewatia",r:"AR",t:"GT",o:"IN",star:4,c:"B"},
+  {n:"Jason Holder",r:"AR",t:"GT",o:"WI",star:4,c:"B"},
+  {n:"Glenn Phillips",r:"AR",t:"GT",o:"NZ",star:4,c:"B"},
+  {n:"Nishant Sindhu",r:"AR",t:"GT",o:"IN",star:3,c:"C"},
+  // GT — Bowlers
+  {n:"Mohammed Siraj",r:"BOWL",t:"GT",o:"IN",star:5,c:"A"},
+  {n:"Kagiso Rabada",r:"BOWL",t:"GT",o:"SA",star:5,c:"A"},
+  {n:"Prasidh Krishna",r:"BOWL",t:"GT",o:"IN",star:4,c:"B"},
+  {n:"R. Sai Kishore",r:"BOWL",t:"GT",o:"IN",star:4,c:"B"},
+  {n:"Ishant Sharma",r:"BOWL",t:"GT",o:"IN",star:3,c:"B"},
+  {n:"Jayant Yadav",r:"BOWL",t:"GT",o:"IN",star:3,c:"C"},
+  {n:"Manav Suthar",r:"BOWL",t:"GT",o:"IN",star:2,c:"C"},
+  {n:"Gurnoor Brar",r:"BOWL",t:"GT",o:"IN",star:3,c:"C"},
+  {n:"Arshad Khan",r:"BOWL",t:"GT",o:"IN",star:2,c:"C"},
+  {n:"Luke Wood",r:"BOWL",t:"GT",o:"ENG",star:3,c:"C"},
+  {n:"Prithvi Raj Yarra",r:"BOWL",t:"GT",o:"IN",star:2,c:"C"},
+  {n:"Ashok Sharma",r:"BOWL",t:"GT",o:"IN",star:2,c:"C"},
+
+  // LSG — Batsmen/WK
+  {n:"Rishabh Pant",r:"WK",t:"LSG",o:"IN",star:5,c:"A"},
+  {n:"Nicholas Pooran",r:"WK",t:"LSG",o:"WI",star:5,c:"A"},
+  {n:"Ayush Badoni",r:"BAT",t:"LSG",o:"IN",star:3,c:"C"},
+  {n:"Himmat Singh",r:"BAT",t:"LSG",o:"IN",star:3,c:"C"},
+  {n:"Matthew Breetzke",r:"BAT",t:"LSG",o:"SA",star:3,c:"C"},
+  {n:"Josh Inglis",r:"WK",t:"LSG",o:"AU",star:4,c:"B"},
+  {n:"Mukul Choudhary",r:"WK",t:"LSG",o:"IN",star:2,c:"C"},
+  {n:"Akshat Raghuwanshi",r:"BAT",t:"LSG",o:"IN",star:2,c:"C"},
+  // LSG — All-rounders
+  {n:"Mitchell Marsh",r:"AR",t:"LSG",o:"AU",star:5,c:"A"},
+  {n:"Aiden Markram",r:"AR",t:"LSG",o:"SA",star:5,c:"A"},
+  {n:"Shahbaz Ahmed",r:"AR",t:"LSG",o:"IN",star:3,c:"C"},
+  {n:"Arshin Kulkarni",r:"AR",t:"LSG",o:"IN",star:3,c:"C"},
+  {n:"Wanindu Hasaranga",r:"AR",t:"LSG",o:"SL",star:4,c:"B"},
+  {n:"Abdul Samad",r:"AR",t:"LSG",o:"IN",star:3,c:"C"},
+  {n:"Arjun Tendulkar",r:"AR",t:"LSG",o:"IN",star:3,c:"C"},
+  {n:"Prince Yadav",r:"AR",t:"LSG",o:"IN",star:2,c:"C"},
+  {n:"Digvesh Singh",r:"AR",t:"LSG",o:"IN",star:2,c:"C"},
+  // LSG — Bowlers
+  {n:"Mayank Yadav",r:"BOWL",t:"LSG",o:"IN",star:4,c:"B"},
+  {n:"Mohammed Shami",r:"BOWL",t:"LSG",o:"IN",star:5,c:"A"},
+  {n:"Avesh Khan",r:"BOWL",t:"LSG",o:"IN",star:4,c:"B"},
+  {n:"Mohsin Khan",r:"BOWL",t:"LSG",o:"IN",star:3,c:"C"},
+  {n:"Ravi Bishnoi",r:"BOWL",t:"LSG",o:"IN",star:4,c:"B"},
+  {n:"Anrich Nortje",r:"BOWL",t:"LSG",o:"SA",star:5,c:"A"},
+  {n:"M. Siddharth",r:"BOWL",t:"LSG",o:"IN",star:3,c:"C"},
+  {n:"Naman Tiwari",r:"BOWL",t:"LSG",o:"IN",star:2,c:"C"},
+  {n:"Akash Singh",r:"BOWL",t:"LSG",o:"IN",star:2,c:"C"},
+
+  // DC — Batsmen/WK
+  {n:"KL Rahul",r:"WK",t:"DC",o:"IN",star:5,c:"A"},
+  {n:"Tristan Stubbs",r:"WK",t:"DC",o:"SA",star:4,c:"B"},
+  {n:"David Miller",r:"BAT",t:"DC",o:"SA",star:5,c:"A"},
+  {n:"Pathum Nissanka",r:"BAT",t:"DC",o:"SL",star:4,c:"B"},
+  {n:"Prithvi Shaw",r:"BAT",t:"DC",o:"IN",star:4,c:"B"},
+  {n:"Karun Nair",r:"BAT",t:"DC",o:"IN",star:3,c:"C"},
+  {n:"Sahil Parakh",r:"BAT",t:"DC",o:"IN",star:2,c:"C"},
+  {n:"Abishek Porel",r:"WK",t:"DC",o:"IN",star:3,c:"C"},
+  {n:"Ben Duckett",r:"WK",t:"DC",o:"ENG",star:4,c:"B"},
+  {n:"Nitish Rana",r:"BAT",t:"DC",o:"IN",star:3,c:"C"},
+  {n:"Sameer Rizvi",r:"BAT",t:"DC",o:"IN",star:3,c:"C"},
+  {n:"Ashutosh Sharma",r:"BAT",t:"DC",o:"IN",star:3,c:"C"},
+  // DC — All-rounders
+  {n:"Axar Patel",r:"AR",t:"DC",o:"IN",star:5,c:"A"},
+  {n:"Auqib Nabi Dar",r:"AR",t:"DC",o:"IN",star:3,c:"C"},
+  {n:"Vipraj Nigam",r:"AR",t:"DC",o:"IN",star:3,c:"C"},
+  {n:"Ajay Mandal",r:"AR",t:"DC",o:"IN",star:3,c:"C"},
+  {n:"Tripurana Vijay",r:"AR",t:"DC",o:"IN",star:3,c:"C"},
+  {n:"Madhav Tiwari",r:"AR",t:"DC",o:"IN",star:2,c:"C"},
+  // DC — Bowlers
+  {n:"Mitchell Starc",r:"BOWL",t:"DC",o:"AU",star:5,c:"A"},
+  {n:"Kuldeep Yadav",r:"BOWL",t:"DC",o:"IN",star:5,c:"A"},
+  {n:"T. Natarajan",r:"BOWL",t:"DC",o:"IN",star:4,c:"B"},
+  {n:"Mukesh Kumar",r:"BOWL",t:"DC",o:"IN",star:4,c:"B"},
+  {n:"Dushmantha Chameera",r:"BOWL",t:"DC",o:"SL",star:4,c:"B"},
+  {n:"Lungi Ngidi",r:"BOWL",t:"DC",o:"SA",star:4,c:"B"},
+  {n:"Kyle Jamieson",r:"BOWL",t:"DC",o:"NZ",star:4,c:"B"},
+
+  // RR — Batsmen/WK
+  {n:"Yashasvi Jaiswal",r:"BAT",t:"RR",o:"IN",star:5,c:"A"},
+  {n:"Riyan Parag",r:"BAT",t:"RR",o:"IN",star:4,c:"B"},
+  {n:"Dhruv Jurel",r:"WK",t:"RR",o:"IN",star:4,c:"B"},
+  {n:"Shimron Hetmyer",r:"BAT",t:"RR",o:"WI",star:4,c:"B"},
+  {n:"Shubham Dubey",r:"BAT",t:"RR",o:"IN",star:3,c:"C"},
+  {n:"Vaibhav Suryavanshi",r:"BAT",t:"RR",o:"IN",star:3,c:"C"},
+  // RR — All-rounders
+  {n:"Ravindra Jadeja",r:"AR",t:"RR",o:"IN",star:5,c:"A"},
+  {n:"Sam Curran",r:"AR",t:"RR",o:"ENG",star:5,c:"A"},
+  {n:"Donovan Ferreira",r:"AR",t:"RR",o:"SA",star:3,c:"C"},
+  {n:"Lhuan-Dre Pretorius",r:"AR",t:"RR",o:"SA",star:3,c:"C"},
+  {n:"Yudhvir Singh Charak",r:"AR",t:"RR",o:"IN",star:3,c:"C"},
+  {n:"Ravi Singh",r:"AR",t:"RR",o:"IN",star:2,c:"C"},
+  {n:"Brijesh Sharma",r:"AR",t:"RR",o:"IN",star:2,c:"C"},
+  {n:"Aman Rao",r:"AR",t:"RR",o:"IN",star:2,c:"C"},
+  // RR — Bowlers
+  {n:"Jofra Archer",r:"BOWL",t:"RR",o:"ENG",star:5,c:"A"},
+  {n:"Sandeep Sharma",r:"BOWL",t:"RR",o:"IN",star:4,c:"B"},
+  {n:"Tushar Deshpande",r:"BOWL",t:"RR",o:"IN",star:3,c:"C"},
+  {n:"Nandre Burger",r:"BOWL",t:"RR",o:"SA",star:3,c:"C"},
+  {n:"Kwena Maphaka",r:"BOWL",t:"RR",o:"SA",star:3,c:"C"},
+  {n:"Adam Milne",r:"BOWL",t:"RR",o:"NZ",star:3,c:"C"},
+  {n:"Kuldeep Sen",r:"BOWL",t:"RR",o:"IN",star:3,c:"C"},
+  {n:"Sushant Mishra",r:"BOWL",t:"RR",o:"IN",star:2,c:"C"},
+  {n:"Yash Raj Punja",r:"BOWL",t:"RR",o:"IN",star:2,c:"C"},
+  {n:"Vignesh Puthur",r:"BOWL",t:"RR",o:"IN",star:2,c:"C"},
+
+  // SRH — Batsmen/WK
+  {n:"Travis Head",r:"BAT",t:"SRH",o:"AU",star:5,c:"A"},
+  {n:"Abhishek Sharma",r:"BAT",t:"SRH",o:"IN",star:4,c:"B"},
+  {n:"Heinrich Klaasen",r:"WK",t:"SRH",o:"SA",star:5,c:"A"},
+  {n:"Ishan Kishan",r:"WK",t:"SRH",o:"IN",star:4,c:"B"},
+  {n:"Kamindu Mendis",r:"BAT",t:"SRH",o:"SL",star:4,c:"B"},
+  {n:"Salil Arora",r:"WK",t:"SRH",o:"IN",star:2,c:"C"},
+  {n:"R. Smaran",r:"BAT",t:"SRH",o:"IN",star:2,c:"C"},
+  {n:"Aniket Verma",r:"BAT",t:"SRH",o:"IN",star:2,c:"C"},
+  // SRH — All-rounders
+  {n:"Nitish Kumar Reddy",r:"AR",t:"SRH",o:"IN",star:4,c:"B"},
+  {n:"Liam Livingstone",r:"AR",t:"SRH",o:"ENG",star:4,c:"B"},
+  {n:"Jack Edwards",r:"AR",t:"SRH",o:"AU",star:3,c:"C"},
+  {n:"Shivang Kumar",r:"AR",t:"SRH",o:"IN",star:2,c:"C"},
+  {n:"Krains Fuletra",r:"AR",t:"SRH",o:"IN",star:2,c:"C"},
+  // SRH — Bowlers
+  {n:"Pat Cummins",r:"BOWL",t:"SRH",o:"AU",star:5,c:"A"},
+  {n:"Harshal Patel",r:"BOWL",t:"SRH",o:"IN",star:4,c:"B"},
+  {n:"Jaydev Unadkat",r:"BOWL",t:"SRH",o:"IN",star:3,c:"C"},
+  {n:"Brydon Carse",r:"BOWL",t:"SRH",o:"ENG",star:4,c:"B"},
+  {n:"Eshan Malinga",r:"BOWL",t:"SRH",o:"SL",star:3,c:"C"},
+  {n:"Shivam Mavi",r:"BOWL",t:"SRH",o:"IN",star:4,c:"B"},
+  {n:"Harsh Dubey",r:"BOWL",t:"SRH",o:"IN",star:3,c:"C"},
+  {n:"Zeeshan Ansari",r:"BOWL",t:"SRH",o:"IN",star:3,c:"C"},
+  {n:"Praful Hinge",r:"BOWL",t:"SRH",o:"IN",star:2,c:"C"},
+  {n:"Amit Kumar",r:"BOWL",t:"SRH",o:"IN",star:2,c:"C"},
+  {n:"Onkar Tarmale",r:"BOWL",t:"SRH",o:"IN",star:2,c:"C"},
+  {n:"Sakib Hussain",r:"BOWL",t:"SRH",o:"IN",star:2,c:"C"},
+
+  // PBKS — Batsmen/WK
+  {n:"Shreyas Iyer",r:"BAT",t:"PBKS",o:"IN",star:5,c:"A"},
+  {n:"Shashank Singh",r:"BAT",t:"PBKS",o:"IN",star:4,c:"B"},
+  {n:"Prabhsimran Singh",r:"WK",t:"PBKS",o:"IN",star:4,c:"B"},
+  {n:"Nehal Wadhera",r:"BAT",t:"PBKS",o:"IN",star:3,c:"C"},
+  {n:"Vishnu Vinod",r:"WK",t:"PBKS",o:"IN",star:3,c:"C"},
+  {n:"Priyansh Arya",r:"BAT",t:"PBKS",o:"IN",star:3,c:"C"},
+  {n:"Harnoor Pannu",r:"BAT",t:"PBKS",o:"IN",star:2,c:"C"},
+  {n:"Pyla Avinash",r:"BAT",t:"PBKS",o:"IN",star:2,c:"C"},
+  // PBKS — All-rounders
+  {n:"Marcus Stoinis",r:"AR",t:"PBKS",o:"AU",star:5,c:"A"},
+  {n:"Marco Jansen",r:"AR",t:"PBKS",o:"SA",star:4,c:"B"},
+  {n:"Azmatullah Omarzai",r:"AR",t:"PBKS",o:"AFG",star:4,c:"B"},
+  {n:"Musheer Khan",r:"AR",t:"PBKS",o:"IN",star:3,c:"C"},
+  {n:"Cooper Connolly",r:"AR",t:"PBKS",o:"AU",star:3,c:"C"},
+  {n:"Suryansh Shedge",r:"AR",t:"PBKS",o:"IN",star:2,c:"C"},
+  {n:"Mitchell Owen",r:"AR",t:"PBKS",o:"AU",star:3,c:"C"},
+  // PBKS — Bowlers
+  {n:"Arshdeep Singh",r:"BOWL",t:"PBKS",o:"IN",star:5,c:"A"},
+  {n:"Yuzvendra Chahal",r:"BOWL",t:"PBKS",o:"IN",star:5,c:"A"},
+  {n:"Harpreet Brar",r:"BOWL",t:"PBKS",o:"IN",star:4,c:"B"},
+  {n:"Lockie Ferguson",r:"BOWL",t:"PBKS",o:"NZ",star:4,c:"B"},
+  {n:"Xavier Bartlett",r:"BOWL",t:"PBKS",o:"AU",star:3,c:"C"},
+  {n:"Vyshak Vijaykumar",r:"BOWL",t:"PBKS",o:"IN",star:3,c:"C"},
+  {n:"Yash Thakur",r:"BOWL",t:"PBKS",o:"IN",star:3,c:"C"},
+  {n:"Ben Dwarshuis",r:"BOWL",t:"PBKS",o:"AU",star:3,c:"C"},
+  {n:"Praveen Dubey",r:"BOWL",t:"PBKS",o:"IN",star:2,c:"C"},
+  {n:"Vishal Nishad",r:"BOWL",t:"PBKS",o:"IN",star:2,c:"C"},
+];
+
+const BASE_PRICES = { A: 50, B: 30, C: 15 };
+const BID_INCREMENT = 20;
+const STARTING_PURSE = 2000;
+const TIMER_DURATION = 15;
+const MAX_PLAYERS_PER_TEAM = 11;
+
+const ROLE_EMOJIS = { BAT: '🏏', WK: '🧤', AR: '⚡', BOWL: '🎯' };
+const ROLE_LABELS = { BAT: 'BATSMAN', WK: 'WICKET-KEEPER', AR: 'ALL-ROUNDER', BOWL: 'BOWLER' };
+const ROLE_CLASSES = { BAT: 'badge-bat', WK: 'badge-wk', AR: 'badge-ar', BOWL: 'badge-bowl' };
+const ORIGIN_FLAGS = { IN:'🇮🇳',AU:'🇦🇺',ENG:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',SA:'🇿🇦',WI:'🏝️',NZ:'🇳🇿',AFG:'🇦🇫',SL:'🇱🇰',BD:'🇧🇩',PAK:'🇵🇰' };
+
+const TEAM_COLORS = [
+  '#00d4ff','#ff3b5c','#ffd700','#00ff87',
+  '#ff6b00','#a855f7','#f97316','#06b6d4'
+];
+
+// ═══════════════════════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════════════════════
+let state = {
+  phase: 'lobby', // lobby | waiting | auction | ended
+  myTeamId: null,
+  isAdmin: false,
+  teams: {},       // { id: { name, purse, players[], rtmUsed, color } }
+  playerQueue: [], // shuffled auction order
+  currentIdx: 0,
+  currentBid: 0,
+  currentBidder: null,
+  timerValue: TIMER_DURATION,
+  auctionStarted: false,
+  paused: false,
+  lastSoldRecord: null,
+  soldCount: 0,
+  unsoldCount: 0,
+  bidLog: [],
+  roomId: null,
+};
+
+let timerInterval = null;
+let channel = null; // BroadcastChannel
+
+// ═══════════════════════════════════════════════════════════════
+// LOBBY SETUP
+// ═══════════════════════════════════════════════════════════════
+function initPreview() {
+  const badges = document.getElementById('previewBadges');
+  const counts = { BAT:0, WK:0, AR:0, BOWL:0 };
+  PLAYER_POOL_RAW.forEach(p => counts[p.r]++);
+  badges.innerHTML = `
+    <span class="badge badge-bat">🏏 ${counts.BAT} Batsmen</span>
+    <span class="badge badge-wk">🧤 ${counts.WK} Wicket-Keepers</span>
+    <span class="badge badge-ar">⚡ ${counts.AR} All-Rounders</span>
+    <span class="badge badge-bowl">🎯 ${counts.BOWL} Bowlers</span>
+    <span class="badge" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text-muted);">Total: ${PLAYER_POOL_RAW.length}</span>
+  `;
+}
+
+function joinLobby() {
+  const teamName = document.getElementById('teamNameInput').value.trim();
+  const role = document.getElementById('roleSelect').value;
+  let roomId = document.getElementById('roomIdInput').value.trim().toUpperCase();
+  if (!teamName) { showNotif('Enter your team name!', 'error'); return; }
+  if (!roomId) roomId = 'IPL' + Math.random().toString(36).substr(2,5).toUpperCase();
+
+  state.roomId = roomId;
+  state.isAdmin = (role === 'admin');
+  state.myTeamId = 'team_' + Date.now() + '_' + Math.random().toString(36).substr(2,4);
+
+  // Setup BroadcastChannel for cross-tab sync
+  channel = new BroadcastChannel('ipl_auction_' + roomId);
+  channel.onmessage = handleChannelMessage;
+
+  // Register our team
+  state.teams[state.myTeamId] = {
+    name: teamName,
+    purse: STARTING_PURSE,
+    players: [],
+    rtmUsed: false,
+    color: TEAM_COLORS[0]
+  };
+
+  // Broadcast join
+  broadcast({ type: 'TEAM_JOIN', teamId: state.myTeamId, name: teamName });
+
+  // Request current state from others (reconnection support)
+  broadcast({ type: 'STATE_REQUEST', teamId: state.myTeamId });
+
+  showWaitRoom();
+}
+
+function showWaitRoom() {
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('waitroom').style.display = 'flex';
+  state.phase = 'waiting';
+  renderWaitRoom();
+}
+
+function renderWaitRoom() {
+  const container = document.getElementById('teamsWaiting');
+  const teams = Object.entries(state.teams);
+  container.innerHTML = teams.map(([id, t], i) => `
+    <div class="team-waiting-card active" style="--team-color:${TEAM_COLORS[i % TEAM_COLORS.length]}">
+      <div class="team-initial" style="background:${TEAM_COLORS[i % TEAM_COLORS.length]}">${t.name.charAt(0).toUpperCase()}</div>
+      <div class="team-name-wait">${t.name}</div>
+      <div class="team-status">${id === state.myTeamId ? '✓ YOU' : '✓ READY'}</div>
+    </div>
+  `).join('');
+
+  // Assign colors to teams
+  teams.forEach(([id, t], i) => { state.teams[id].color = TEAM_COLORS[i % TEAM_COLORS.length]; });
+
+  document.getElementById('waitroomSubtitle').textContent =
+    `Room: ${state.roomId} — ${teams.length} team(s) joined. Share Room ID with others!`;
+
+  const adminBadgeArea = document.getElementById('adminBadgeArea');
+  adminBadgeArea.innerHTML = state.isAdmin
+    ? '<div class="admin-badge">👑 ADMIN — YOU CONTROL THE AUCTION</div>'
+    : `<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">Room ID: <strong style="color:var(--accent-blue)">${state.roomId}</strong></div>`;
+
+  document.getElementById('adminControls').style.display = state.isAdmin ? 'flex' : 'none';
+
+  document.getElementById('waitingHint').textContent = state.isAdmin
+    ? 'You can start with any number of teams (2–8 recommended).'
+    : 'Waiting for Admin to start the auction...';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BROADCAST CHANNEL MESSAGING
+// ═══════════════════════════════════════════════════════════════
+function broadcast(msg) {
+  if (channel) channel.postMessage(msg);
+}
+
+function handleChannelMessage(event) {
+  const msg = event.data;
+  switch (msg.type) {
+    case 'TEAM_JOIN':
+      if (!state.teams[msg.teamId]) {
+        state.teams[msg.teamId] = { name: msg.name, purse: STARTING_PURSE, players: [], rtmUsed: false, color: '#888' };
+      }
+      // Reassign colors
+      Object.keys(state.teams).forEach((id, i) => { state.teams[id].color = TEAM_COLORS[i % TEAM_COLORS.length]; });
+      if (state.phase === 'waiting') renderWaitRoom();
+      if (state.phase === 'auction') renderSquads();
+      // If we're already in auction, send full state to new joiner
+      if (state.isAdmin && state.phase === 'auction') {
+        broadcast({ type: 'FULL_STATE', state: getShareableState() });
+      }
+      break;
+
+    case 'STATE_REQUEST':
+      // Admin responds with full state
+      if (state.isAdmin && state.phase !== 'lobby') {
+        setTimeout(() => broadcast({ type: 'FULL_STATE', state: getShareableState() }), 200);
+      }
+      break;
+
+    case 'FULL_STATE':
+      // Reconnection — absorb full state
+      if (msg.state) applyFullState(msg.state);
+      break;
+
+    case 'AUCTION_START':
+      applyAuctionStart(msg);
+      break;
+
+    case 'BID_PLACED':
+      applyBid(msg);
+      break;
+
+    case 'BID_REJECTED':
+      if (msg.forTeam === state.myTeamId) showNotif('Bid too slow! Someone was faster 🏃', 'error');
+      break;
+
+    case 'PLAYER_SOLD':
+      applyPlayerSold(msg);
+      break;
+
+    case 'PLAYER_UNSOLD':
+      applyPlayerUnsold(msg);
+      break;
+
+    case 'NEXT_PLAYER':
+      applyNextPlayer(msg);
+      break;
+
+    case 'TIMER_TICK':
+      applyTimerTick(msg);
+      break;
+
+    case 'PAUSED':
+      state.paused = msg.paused;
+      document.getElementById('pausedOverlay').style.display = msg.paused ? 'flex' : 'none';
+      break;
+
+    case 'UNDO_SOLD':
+      applyUndoSold(msg);
+      break;
+
+    case 'RTM_USED':
+      applyRTM(msg);
+      break;
+
+    case 'AUCTION_END':
+      showEndScreen();
+      break;
+  }
+}
+
+function getShareableState() {
+  return {
+    teams: state.teams,
+    playerQueue: state.playerQueue,
+    currentIdx: state.currentIdx,
+    currentBid: state.currentBid,
+    currentBidder: state.currentBidder,
+    timerValue: state.timerValue,
+    soldCount: state.soldCount,
+    unsoldCount: state.unsoldCount,
+    bidLog: state.bidLog,
+    paused: state.paused,
+    phase: state.phase,
+  };
+}
+
+function applyFullState(s) {
+  state.teams = s.teams;
+  state.playerQueue = s.playerQueue;
+  state.currentIdx = s.currentIdx;
+  state.currentBid = s.currentBid;
+  state.currentBidder = s.currentBidder;
+  state.timerValue = s.timerValue;
+  state.soldCount = s.soldCount;
+  state.unsoldCount = s.unsoldCount;
+  state.bidLog = s.bidLog;
+  state.paused = s.paused;
+  state.phase = s.phase;
+
+  if (state.phase === 'auction') {
+    showAuctionUI();
+    renderCurrentPlayer();
+    renderSquads();
+    renderBidTicker();
+    updateTimerUI();
+    document.getElementById('pausedOverlay').style.display = state.paused ? 'flex' : 'none';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AUCTION START
+// ═══════════════════════════════════════════════════════════════
+function startAuction() {
+  if (!state.isAdmin) return;
+  if (Object.keys(state.teams).length < 1) { showNotif('Need at least 1 team!', 'error'); return; }
+
+  // Shuffle player pool — star players first, then random
+  const pool = [...PLAYER_POOL_RAW];
+  // Sort: A > B > C, then shuffle within
+  const catOrder = ['A','B','C'];
+  pool.sort((a,b) => {
+    const ca = catOrder.indexOf(a.c), cb = catOrder.indexOf(b.c);
+    if (ca !== cb) return ca - cb;
+    return Math.random() - 0.5;
+  });
+  state.playerQueue = pool;
+  state.currentIdx = 0;
+
+  broadcast({
+    type: 'AUCTION_START',
+    teams: state.teams,
+    playerQueue: state.playerQueue,
+    timestamp: Date.now()
+  });
+  applyAuctionStart({ teams: state.teams, playerQueue: state.playerQueue });
+}
+
+function applyAuctionStart(msg) {
+  if (msg.teams) state.teams = msg.teams;
+  if (msg.playerQueue) state.playerQueue = msg.playerQueue;
+  state.currentIdx = 0;
+  state.currentBid = 0;
+  state.currentBidder = null;
+  state.phase = 'auction';
+  state.auctionStarted = true;
+
+  showAuctionUI();
+  renderCurrentPlayer();
+  renderSquads();
+  startTimer();
+}
+
+function showAuctionUI() {
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('waitroom').style.display = 'none';
+  document.getElementById('auction').style.display = 'flex';
+  document.getElementById('endscreen').style.display = 'none';
+
+  document.getElementById('topTeamName').textContent = state.teams[state.myTeamId]?.name || '—';
+  updateTopPurse();
+
+  if (state.isAdmin) {
+    document.getElementById('adminToggleBtn').style.display = 'flex';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TIMER LOGIC (Admin is truth)
+// ═══════════════════════════════════════════════════════════════
+function startTimer() {
+  clearInterval(timerInterval);
+  state.timerValue = TIMER_DURATION;
+  updateTimerUI();
+
+  if (!state.isAdmin) return; // Only admin drives timer
+
+  timerInterval = setInterval(() => {
+    if (state.paused) return;
+    state.timerValue--;
+    broadcast({ type: 'TIMER_TICK', value: state.timerValue });
+    updateTimerUI();
+
+    if (state.timerValue <= 0) {
+      clearInterval(timerInterval);
+      handleTimerEnd();
+    }
+  }, 1000);
+}
+
+function applyTimerTick(msg) {
+  state.timerValue = msg.value;
+  updateTimerUI();
+}
+
+function updateTimerUI() {
+  const t = state.timerValue;
+  document.getElementById('timerNum').textContent = t;
+  const circle = document.getElementById('timerCircle');
+  const circumference = 163.36;
+  const offset = circumference * (1 - t / TIMER_DURATION);
+  circle.style.strokeDashoffset = offset;
+  circle.classList.toggle('urgent', t <= 5);
+}
+
+function handleTimerEnd() {
+  const player = state.playerQueue[state.currentIdx];
+  if (state.currentBidder) {
+    // SOLD
+    const soldData = {
+      type: 'PLAYER_SOLD',
+      playerIdx: state.currentIdx,
+      player: player,
+      bidder: state.currentBidder,
+      price: state.currentBid,
+      timestamp: Date.now()
+    };
+    broadcast(soldData);
+    applyPlayerSold(soldData);
+  } else {
+    // UNSOLD
+    const unsoldData = { type: 'PLAYER_UNSOLD', playerIdx: state.currentIdx, player: player };
+    broadcast(unsoldData);
+    applyPlayerUnsold(unsoldData);
+  }
+}
+
+function applyPlayerSold(msg) {
+  const { player, bidder, price } = msg;
+  state.lastSoldRecord = { player, bidder, price, idx: msg.playerIdx };
+
+  // Update team
+  if (state.teams[bidder]) {
+    state.teams[bidder].purse -= price;
+    state.teams[bidder].players.push({ ...player, soldPrice: price });
+  }
+
+  state.soldCount++;
+  addBidLog(`🔨 SOLD: ${player.n} → ${state.teams[bidder]?.name || bidder} for ₹${price}`, 'sold');
+
+  // Show hammer animation
+  showHammer('SOLD!', state.teams[bidder]?.name || bidder, price, false);
+
+  updateTopPurse();
+  renderSquads();
+  updateStatusBar();
+
+  // Check for RTM button visibility
+  updateRTMBtn(player, bidder, price);
+
+  setTimeout(() => {
+    hideHammer();
+    if (state.isAdmin) moveToNext();
+  }, 3000);
+}
+
+function applyPlayerUnsold(msg) {
+  state.unsoldCount++;
+  addBidLog(`❌ UNSOLD: ${msg.player.n}`, 'unsold');
+  showHammer('UNSOLD', '', 0, true);
+
+  setTimeout(() => {
+    hideHammer();
+    if (state.isAdmin) moveToNext();
+  }, 2000);
+}
+
+function moveToNext() {
+  state.currentIdx++;
+  if (state.currentIdx >= state.playerQueue.length) {
+    broadcast({ type: 'AUCTION_END' });
+    showEndScreen();
+    return;
+  }
+  state.currentBid = 0;
+  state.currentBidder = null;
+
+  broadcast({
+    type: 'NEXT_PLAYER',
+    idx: state.currentIdx,
+    timestamp: Date.now()
+  });
+  applyNextPlayer({ idx: state.currentIdx });
+}
+
+function applyNextPlayer(msg) {
+  state.currentIdx = msg.idx;
+  state.currentBid = 0;
+  state.currentBidder = null;
+
+  if (state.currentIdx >= state.playerQueue.length) { showEndScreen(); return; }
+
+  renderCurrentPlayer();
+  startTimer();
+  updateStatusBar();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BIDDING
+// ═══════════════════════════════════════════════════════════════
+function placeBid() {
+  if (state.paused) { showNotif('Auction is paused!', 'error'); return; }
+  const myTeam = state.teams[state.myTeamId];
+  if (!myTeam) return;
+  if (myTeam.players.length >= MAX_PLAYERS_PER_TEAM) { showNotif('Squad full! (Max 11 players)', 'error'); return; }
+
+  const player = state.playerQueue[state.currentIdx];
+  const basePrice = BASE_PRICES[player.c];
+  const expectedBid = state.currentBid === 0 ? basePrice : state.currentBid + BID_INCREMENT;
+
+  if (myTeam.purse < expectedBid) { showNotif('Insufficient purse!', 'error'); return; }
+  if (state.currentBidder === state.myTeamId) { showNotif("You're already the highest bidder!", 'info'); return; }
+
+  const bidMsg = {
+    type: 'BID_PLACED',
+    teamId: state.myTeamId,
+    amount: expectedBid,
+    playerIdx: state.currentIdx,
+    timestamp: Date.now()
+  };
+
+  // If admin, process directly; otherwise broadcast and let admin validate
+  if (state.isAdmin) {
+    processBid(bidMsg);
+  }
+  broadcast(bidMsg);
+
+  if (!state.isAdmin) {
+    // Optimistic UI
+    applyBid({ ...bidMsg, confirmed: false });
+  }
+}
+
+function processBid(msg) {
+  // Admin validates
+  if (msg.playerIdx !== state.currentIdx) return; // stale
+  const basePrice = BASE_PRICES[state.playerQueue[state.currentIdx].c];
+  const expectedBid = state.currentBid === 0 ? basePrice : state.currentBid + BID_INCREMENT;
+
+  if (msg.amount < expectedBid) {
+    broadcast({ type: 'BID_REJECTED', forTeam: msg.teamId, reason: 'stale' });
+    return;
+  }
+
+  const confirmedMsg = { ...msg, confirmed: true, amount: expectedBid };
+  broadcast({ ...confirmedMsg, type: 'BID_CONFIRMED' });
+  applyBid(confirmedMsg);
+
+  // Reset timer on bid
+  startTimer();
+}
+
+// Non-admin tabs listen for BID_PLACED and admin re-broadcasts BID_CONFIRMED
+// For simplicity in single-tab demo, all apply directly
+function applyBid(msg) {
+  if (msg.playerIdx !== state.currentIdx) return;
+  if (msg.amount <= state.currentBid && state.currentBid > 0) return; // reject lower bids
+
+  state.currentBid = msg.amount;
+  state.currentBidder = msg.teamId;
+
+  const teamName = state.teams[msg.teamId]?.name || 'Unknown';
+  addBidLog(`${teamName} bid ₹${msg.amount}`, 'bid');
+
+  updateBidUI();
+
+  if (state.isAdmin) startTimer(); // reset timer on new bid
+}
+
+// Since we use BroadcastChannel (not a real server), admin processes bids when it receives BID_PLACED
+// We need to intercept in handleChannelMessage — already handled, but let's ensure admin processes:
+const _origHandle = handleChannelMessage;
+// Patch: admin processes all BID_PLACED messages
+const __realHandle = function(event) {
+  const msg = event.data;
+  if (msg.type === 'BID_PLACED' && state.isAdmin) {
+    processBid(msg);
+    return; // don't double-apply
+  }
+  if (msg.type === 'BID_CONFIRMED' && !state.isAdmin) {
+    applyBid(msg);
+    startTimer(); // non-admin resets local display timer
+    return;
+  }
+  _origHandle(event);
+};
+
+// ═══════════════════════════════════════════════════════════════
+// RTM
+// ═══════════════════════════════════════════════════════════════
+function useRTM() {
+  const myTeam = state.teams[state.myTeamId];
+  if (!myTeam || myTeam.rtmUsed) { showNotif('RTM already used!', 'error'); return; }
+  if (!state.lastSoldRecord) return;
+  const { player, price, bidder } = state.lastSoldRecord;
+  if (bidder === state.myTeamId) return; // we won it
+
+  if (myTeam.purse < price) { showNotif('Not enough purse for RTM!', 'error'); return; }
+  if (myTeam.players.length >= MAX_PLAYERS_PER_TEAM) { showNotif('Squad full!', 'error'); return; }
+
+  const msg = { type: 'RTM_USED', byTeam: state.myTeamId, player, price, fromTeam: bidder };
+  broadcast(msg);
+  applyRTM(msg);
+}
+
+function applyRTM(msg) {
+  const myTeam = state.teams[msg.byTeam];
+  const prevTeam = state.teams[msg.fromTeam];
+  if (!myTeam) return;
+
+  myTeam.rtmUsed = true;
+  myTeam.purse -= msg.price;
+  myTeam.players.push({ ...msg.player, soldPrice: msg.price, rtm: true });
+
+  // Remove from previous team
+  if (prevTeam) {
+    prevTeam.purse += msg.price;
+    prevTeam.players = prevTeam.players.filter(p => p.n !== msg.player.n);
+  }
+
+  addBidLog(`⚡ RTM: ${myTeam.name} used RTM on ${msg.player.n} for ₹${msg.price}!`, 'rtm');
+  showNotif(`RTM Used! ${msg.player.n} goes to ${myTeam.name}!`, 'success');
+  renderSquads();
+  updateTopPurse();
+  document.getElementById('rtmBtn').style.display = 'none';
+}
+
+function updateRTMBtn(player, winnerTeamId, price) {
+  const btn = document.getElementById('rtmBtn');
+  // Show RTM button for original IPL team that "lost" the player, if they haven't used RTM
+  // In this simulator, show it to anyone who didn't win and has the purse
+  const myTeam = state.teams[state.myTeamId];
+  if (!myTeam || myTeam.rtmUsed || winnerTeamId === state.myTeamId || myTeam.purse < price) {
+    btn.style.display = 'none';
+    return;
+  }
+  btn.style.display = 'inline-block';
+  btn.title = `Use RTM to match ₹${price} for ${player.n}`;
+  document.getElementById('rtmBtn').setAttribute('data-rtm-player', player.n);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN CONTROLS
+// ═══════════════════════════════════════════════════════════════
+function togglePause() {
+  if (!state.isAdmin) return;
+  state.paused = !state.paused;
+  broadcast({ type: 'PAUSED', paused: state.paused });
+  document.getElementById('pausedOverlay').style.display = state.paused ? 'flex' : 'none';
+  showNotif(state.paused ? '⏸ Auction Paused' : '▶️ Auction Resumed', 'info');
+}
+
+function undoLastSold() {
+  if (!state.isAdmin || !state.lastSoldRecord) { showNotif('Nothing to undo!', 'error'); return; }
+  const { player, bidder, price, idx } = state.lastSoldRecord;
+
+  broadcast({ type: 'UNDO_SOLD', player, bidder, price, idx });
+  applyUndoSold({ player, bidder, price, idx });
+}
+
+function applyUndoSold(msg) {
+  const { player, bidder, price } = msg;
+  if (state.teams[bidder]) {
+    state.teams[bidder].purse += price;
+    state.teams[bidder].players = state.teams[bidder].players.filter(p => p.n !== player.n);
+  }
+  state.soldCount = Math.max(0, state.soldCount - 1);
+  state.currentIdx = Math.max(0, state.currentIdx - 1);
+  state.currentBid = 0;
+  state.currentBidder = null;
+  state.lastSoldRecord = null;
+
+  addBidLog(`↩ UNDO: ${player.n} returned to pool`, 'unsold');
+  showNotif(`↩ Undo successful: ${player.n} back in pool`, 'success');
+
+  renderCurrentPlayer();
+  renderSquads();
+  updateStatusBar();
+  updateTopPurse();
+  if (state.isAdmin) startTimer();
+}
+
+function skipPlayer() {
+  if (!state.isAdmin) return;
+  clearInterval(timerInterval);
+  const player = state.playerQueue[state.currentIdx];
+  const unsoldData = { type: 'PLAYER_UNSOLD', playerIdx: state.currentIdx, player };
+  broadcast(unsoldData);
+  applyPlayerUnsold(unsoldData);
+}
+
+function goToEndScreen() {
+  if (!state.isAdmin) return;
+  clearInterval(timerInterval);
+  broadcast({ type: 'AUCTION_END' });
+  showEndScreen();
+}
+
+function toggleAdminPanel() {
+  document.getElementById('adminPanel').classList.toggle('visible');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UI RENDERING
+// ═══════════════════════════════════════════════════════════════
+function renderCurrentPlayer() {
+  const player = state.playerQueue[state.currentIdx];
+  if (!player) return;
+
+  const basePrice = BASE_PRICES[player.c];
+
+  document.getElementById('lotNumber').textContent = `LOT #${String(state.currentIdx + 1).padStart(3,'0')} — ${player.t}`;
+  document.getElementById('playerAvatar').innerHTML = `${ROLE_EMOJIS[player.r]}<span class="player-flag">${ORIGIN_FLAGS[player.o] || '🌍'}</span>`;
+  document.getElementById('playerNameBig').textContent = player.n;
+  document.getElementById('playerOrigin').textContent = `${player.t} • ${player.o}`;
+
+  const roleTag = document.getElementById('playerRoleTag');
+  roleTag.textContent = ROLE_LABELS[player.r];
+  roleTag.className = `player-role-tag ${ROLE_CLASSES[player.r]}`;
+
+  // Stars
+  const starsEl = document.getElementById('playerStars');
+  starsEl.innerHTML = Array.from({length:5}, (_,i) =>
+    `<span class="star ${i < player.star ? '' : 'empty'}">★</span>`
+  ).join('');
+
+  document.getElementById('basePriceVal').textContent = `₹${basePrice}`;
+  document.getElementById('currentBidVal').textContent = state.currentBid > 0 ? `₹${state.currentBid}` : `₹${basePrice}`;
+
+  updateBidUI();
+  updateStatusBar();
+  document.getElementById('hammerOverlay').classList.remove('active');
+  document.getElementById('rtmBtn').style.display = 'none';
+}
+
+function updateBidUI() {
+  const myTeam = state.teams[state.myTeamId];
+  const player = state.playerQueue[state.currentIdx];
+  if (!player || !myTeam) return;
+
+  const basePrice = BASE_PRICES[player.c];
+  const currentBid = state.currentBid > 0 ? state.currentBid : basePrice;
+  const nextBid = state.currentBid === 0 ? basePrice : state.currentBid + BID_INCREMENT;
+
+  document.getElementById('currentBidVal').textContent = `₹${currentBid}`;
+  document.getElementById('nextBidNote').textContent = `Click to bid ₹${nextBid}`;
+
+  const bidBtn = document.getElementById('bidBtn');
+  const canBid = myTeam.purse >= nextBid &&
+                 myTeam.players.length < MAX_PLAYERS_PER_TEAM &&
+                 state.currentBidder !== state.myTeamId &&
+                 !state.paused &&
+                 state.timerValue > 0;
+  bidBtn.disabled = !canBid;
+
+  if (state.currentBidder) {
+    const bidderName = state.teams[state.currentBidder]?.name || 'Unknown';
+    const isMe = state.currentBidder === state.myTeamId;
+    document.getElementById('currentBidderText').innerHTML =
+      `<span style="color:${isMe ? 'var(--accent-green)' : 'var(--accent-red)'}">${isMe ? '✅ YOU ARE HIGH BIDDER!' : `🔥 ${bidderName} is leading`}</span>`;
+  } else {
+    document.getElementById('currentBidderText').innerHTML =
+      `<span style="color:var(--text-muted)">No bids yet — be the first!</span>`;
+  }
+}
+
+function showHammer(text, teamName, price, isUnsold) {
+  const overlay = document.getElementById('hammerOverlay');
+  const hammerText = document.getElementById('hammerText');
+  const soldTeam = document.getElementById('soldTeamName');
+  const soldPrice = document.getElementById('soldPriceText');
+
+  hammerText.textContent = isUnsold ? '❌ UNSOLD' : '🔨 SOLD!';
+  hammerText.style.color = isUnsold ? 'var(--accent-red)' : 'var(--accent-green)';
+  soldTeam.textContent = teamName;
+  soldPrice.textContent = price > 0 ? `₹${price}` : '';
+  overlay.classList.add('active');
+
+  if (!isUnsold) triggerConfetti();
+}
+
+function hideHammer() {
+  document.getElementById('hammerOverlay').classList.remove('active');
+}
+
+function renderSquads() {
+  const grid = document.getElementById('squadsGrid');
+  grid.innerHTML = Object.entries(state.teams).map(([id, team]) => `
+    <div class="squad-card ${id === state.myTeamId ? 'is-me' : ''} ${id === state.currentBidder ? 'high-bidder' : ''}"
+         style="--team-color:${team.color}"
+         onclick="showSquadModal('${id}')">
+      <div class="squad-header">
+        <div class="squad-avatar" style="background:${team.color}">${team.name.charAt(0)}</div>
+        <div>
+          <div class="squad-name">${team.name} ${team.rtmUsed ? '<span style="color:var(--accent-gold);font-size:0.65rem;">RTM✓</span>' : ''}</div>
+          <div class="squad-me-tag">${id === state.myTeamId ? '👤 YOU' : ''}</div>
+        </div>
+      </div>
+      <div class="squad-stats">
+        <div class="squad-stat-item">
+          <div class="squad-stat-val" style="color:var(--accent-gold)">₹${team.purse}</div>
+          <div class="squad-stat-lbl">Purse</div>
+        </div>
+        <div class="squad-stat-item">
+          <div class="squad-stat-val" style="color:var(--accent-blue)">${team.players.length}</div>
+          <div class="squad-stat-lbl">Players</div>
+        </div>
+        <div class="squad-stat-item">
+          <div class="squad-stat-val" style="color:var(--accent-red)">₹${STARTING_PURSE - team.purse}</div>
+          <div class="squad-stat-lbl">Spent</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateStatusBar() {
+  const total = state.playerQueue.length;
+  const done = state.soldCount + state.unsoldCount;
+  const pct = total > 0 ? (done / total * 100) : 0;
+
+  document.getElementById('statusPlayerNum').textContent = `${state.currentIdx + 1} / ${total}`;
+  document.getElementById('statusSold').textContent = state.soldCount;
+  document.getElementById('statusUnsold').textContent = state.unsoldCount;
+  document.getElementById('statusRemaining').textContent = total - done;
+  document.getElementById('auctionProgress').style.width = pct + '%';
+  document.getElementById('rightProgress').style.width = pct + '%';
+  document.getElementById('progressLeft').textContent = `${done} done`;
+  document.getElementById('progressRight').textContent = `${total - done} remaining`;
+}
+
+function updateTopPurse() {
+  const myTeam = state.teams[state.myTeamId];
+  document.getElementById('topPurseVal').textContent = myTeam ? myTeam.purse : 2000;
+}
+
+function addBidLog(text, type = 'bid') {
+  state.bidLog.unshift({ text, type, time: new Date().toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit',second:'2-digit'}) });
+  if (state.bidLog.length > 50) state.bidLog.pop();
+  renderBidTicker();
+}
+
+function renderBidTicker() {
+  const ticker = document.getElementById('bidTicker');
+  const last20 = state.bidLog.slice(0, 20);
+  ticker.innerHTML = last20.map(entry => `
+    <div class="tick-item ${entry.type === 'sold' ? 'sold-tick' : entry.type === 'unsold' ? 'unsold-tick' : entry.type === 'rtm' ? 'rtm-tick' : ''}">
+      <div>${entry.text}</div>
+      <div class="tick-time">${entry.time}</div>
+    </div>
+  `).join('');
+
+  // Mobile ticker
+  const mobileTicker = document.getElementById('mobileTicker');
+  mobileTicker.innerHTML = last20.slice(0,8).map(entry => `
+    <div class="mobile-tick">${entry.text}</div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SQUAD MODAL
+// ═══════════════════════════════════════════════════════════════
+function showSquadModal(teamId) {
+  const team = state.teams[teamId];
+  if (!team) return;
+
+  document.getElementById('modalTeamTitle').textContent = `${team.name} — Squad`;
+  const modal = document.getElementById('squadModal');
+  modal.classList.add('active');
+
+  const batsmen = team.players.filter(p => p.r === 'BAT' || p.r === 'WK');
+  const allRounders = team.players.filter(p => p.r === 'AR');
+  const bowlers = team.players.filter(p => p.r === 'BOWL');
+
+  const renderGroup = (title, players) => {
+    if (!players.length) return '';
+    return `
+      <div class="squad-section">
+        <div class="squad-section-title">${title} (${players.length})</div>
+        ${players.map(p => `
+          <div class="player-list-item">
+            <span class="player-list-name">${ROLE_EMOJIS[p.r]} ${p.n} ${p.rtm ? '⚡RTM' : ''}</span>
+            <span class="player-list-price">₹${p.soldPrice}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  };
+
+  const spent = STARTING_PURSE - team.purse;
+  document.getElementById('modalSquadContent').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;text-align:center;">
+      <div class="bid-stat"><div class="bid-stat-label">Purse Left</div><div class="bid-stat-value" style="color:var(--accent-gold)">₹${team.purse}</div></div>
+      <div class="bid-stat"><div class="bid-stat-label">Spent</div><div class="bid-stat-value" style="color:var(--accent-red)">₹${spent}</div></div>
+      <div class="bid-stat"><div class="bid-stat-label">Players</div><div class="bid-stat-value" style="color:var(--accent-blue)">${team.players.length}/11</div></div>
+    </div>
+    ${renderGroup('🏏 Batsmen & Wicket-Keepers', batsmen)}
+    ${renderGroup('⚡ All-Rounders', allRounders)}
+    ${renderGroup('🎯 Bowlers', bowlers)}
+    ${team.players.length === 0 ? '<div style="text-align:center;color:var(--text-muted);padding:20px;">No players yet</div>' : ''}
+  `;
+}
+
+function closeModal() { document.getElementById('squadModal').classList.remove('active'); }
+function closeSquadModal(e) { if (e.target === document.getElementById('squadModal')) closeModal(); }
+
+// ═══════════════════════════════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════════════════════════════
+function triggerConfetti() {
+  const colors = ['#ffd700','#ff3b5c','#00d4ff','#00ff87','#ff6b00','#a855f7'];
+  for (let i = 0; i < 40; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-10px';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+      el.style.animationDelay = (Math.random() * 0.5) + 's';
+      el.style.transform = `rotate(${Math.random() * 360}deg)`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════════════════
+function showNotif(text, type = 'info') {
+  const container = document.getElementById('notifContainer');
+  const el = document.createElement('div');
+  el.className = `notif notif-${type}`;
+  el.textContent = text;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXPORT (SheetJS)
+// ═══════════════════════════════════════════════════════════════
+function exportMySquad() {
+  const myTeam = state.teams[state.myTeamId];
+  if (!myTeam) return;
+
+  const wb = XLSX.utils.book_new();
+  const data = [['Player Name', 'Role', 'Origin', 'IPL Team', 'Category', 'Base Price', 'Sold Price']];
+  myTeam.players.forEach(p => {
+    data.push([p.n, ROLE_LABELS[p.r], p.o, p.t, p.c, BASE_PRICES[p.c], p.soldPrice]);
+  });
+  data.push([]);
+  data.push(['TOTAL SPENT', '', '', '', '', '', STARTING_PURSE - myTeam.purse]);
+  data.push(['REMAINING PURSE', '', '', '', '', '', myTeam.purse]);
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{wch:25},{wch:15},{wch:10},{wch:8},{wch:10},{wch:12},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, ws, myTeam.name.substring(0,31));
+  XLSX.writeFile(wb, `IPL_Squad_${myTeam.name.replace(/\s/g,'_')}.xlsx`);
+}
+
+function exportMasterSheet() {
+  const wb = XLSX.utils.book_new();
+
+  // Master sheet
+  const masterData = [['Team', 'Player', 'Role', 'Origin', 'IPL Team', 'Category', 'Sold Price', 'Base Price']];
+  Object.values(state.teams).forEach(team => {
+    team.players.forEach(p => {
+      masterData.push([team.name, p.n, ROLE_LABELS[p.r], p.o, p.t, p.c, p.soldPrice, BASE_PRICES[p.c]]);
+    });
+  });
+  const masterWs = XLSX.utils.aoa_to_sheet(masterData);
+  masterWs['!cols'] = [{wch:18},{wch:25},{wch:15},{wch:8},{wch:8},{wch:10},{wch:12},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, masterWs, 'Master Sheet');
+
+  // Summary sheet
+  const summaryData = [['Team', 'Players', 'Spent', 'Remaining Purse', 'Batsmen/WK', 'All-Rounders', 'Bowlers']];
+  Object.values(state.teams).forEach(team => {
+    summaryData.push([
+      team.name,
+      team.players.length,
+      STARTING_PURSE - team.purse,
+      team.purse,
+      team.players.filter(p => p.r === 'BAT' || p.r === 'WK').length,
+      team.players.filter(p => p.r === 'AR').length,
+      team.players.filter(p => p.r === 'BOWL').length,
+    ]);
+  });
+  const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
+  summaryWs['!cols'] = [{wch:18},{wch:10},{wch:10},{wch:18},{wch:12},{wch:14},{wch:10}];
+  XLSX.utils.book_append_sheet(wb, summaryWs, 'Summary');
+
+  // Per-team sheets
+  Object.values(state.teams).forEach(team => {
+    const sheetData = [['Player', 'Role', 'Origin', 'Category', 'Base Price', 'Sold Price']];
+    team.players.forEach(p => sheetData.push([p.n, ROLE_LABELS[p.r], p.o, p.c, BASE_PRICES[p.c], p.soldPrice]));
+    sheetData.push([]);
+    sheetData.push(['Total Spent', '', '', '', '', STARTING_PURSE - team.purse]);
+    sheetData.push(['Remaining', '', '', '', '', team.purse]);
+    const ws = XLSX.utils.aoa_to_sheet(sheetData);
+    ws['!cols'] = [{wch:25},{wch:15},{wch:8},{wch:10},{wch:12},{wch:12}];
+    XLSX.utils.book_append_sheet(wb, ws, team.name.substring(0,31));
+  });
+
+  XLSX.writeFile(wb, 'IPL_Mega_Auction_2025_Master.xlsx');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// END SCREEN
+// ═══════════════════════════════════════════════════════════════
+function showEndScreen() {
+  clearInterval(timerInterval);
+  state.phase = 'ended';
+  document.getElementById('auction').style.display = 'none';
+  document.getElementById('endscreen').style.display = 'flex';
+
+  // Sort teams by squad quality (most players, then least purse spent for value)
+  const sorted = Object.entries(state.teams).sort((a,b) => {
+    const [,ta] = a, [,tb] = b;
+    const spentA = STARTING_PURSE - ta.purse, spentB = STARTING_PURSE - tb.purse;
+    if (ta.players.length !== tb.players.length) return tb.players.length - ta.players.length;
+    return spentA - spentB;
+  });
+
+  const podiumRanks = ['🥇','🥈','🥉'];
+  const podiumClasses = ['podium-1','podium-2','podium-3'];
+
+  document.getElementById('winnerPodium').innerHTML = sorted.slice(0,3).map(([id, team], i) => `
+    <div class="podium-card ${podiumClasses[i] || ''}">
+      <div class="podium-rank">${podiumRanks[i] || `#${i+1}`}</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.1rem;">${team.name}</div>
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">${team.players.length} players</div>
+      <div style="font-family:'Orbitron',monospace;font-size:0.9rem;color:var(--accent-gold);margin-top:4px;">₹${STARTING_PURSE - team.purse} spent</div>
+    </div>
+  `).join('');
+
+  triggerConfetti();
+  setTimeout(triggerConfetti, 1500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RESET
+// ═══════════════════════════════════════════════════════════════
+function resetAll() {
+  clearInterval(timerInterval);
+  if (channel) channel.close();
+  state = {
+    phase: 'lobby', myTeamId: null, isAdmin: false, teams: {}, playerQueue: [],
+    currentIdx: 0, currentBid: 0, currentBidder: null, timerValue: TIMER_DURATION,
+    auctionStarted: false, paused: false, lastSoldRecord: null, soldCount: 0,
+    unsoldCount: 0, bidLog: [], roomId: null,
+  };
+  document.getElementById('lobby').style.display = 'flex';
+  document.getElementById('waitroom').style.display = 'none';
+  document.getElementById('auction').style.display = 'none';
+  document.getElementById('endscreen').style.display = 'none';
+  document.getElementById('adminPanel').classList.remove('visible');
+  document.getElementById('adminToggleBtn').style.display = 'none';
+  document.getElementById('teamNameInput').value = '';
+  document.getElementById('roomIdInput').value = '';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SOLO / DEMO MODE — when only 1 tab open
+// ═══════════════════════════════════════════════════════════════
+// Override channel message handler for when playing solo
+// Admin needs to respond to its own BID_PLACED
+if (typeof BroadcastChannel !== 'undefined') {
+  // Wrap channel setup in joinLobby to handle solo play
+  const _origJoin = joinLobby;
+  window.joinLobby = function() {
+    _origJoin();
+    // If admin is also a player (solo), handle BID_PLACED validation locally
+    if (state.isAdmin) {
+      const originalOnMessage = channel.onmessage;
+      channel.onmessage = function(event) {
+        const msg = event.data;
+        if (msg.type === 'BID_PLACED' && state.isAdmin) {
+          processBid(msg);
+          return;
+        }
+        if (msg.type === 'BID_CONFIRMED' && !state.isAdmin) {
+          applyBid(msg);
+          startTimer();
+          return;
+        }
+        originalOnMessage(event);
+      };
+    }
+  };
+}
+
+// For solo play: admin bids go through processBid directly
+// Override placeBid to handle solo mode properly
+const _realPlaceBid = placeBid;
+window.placeBid = function() {
+  if (state.paused) { showNotif('Auction is paused!', 'error'); return; }
+  const myTeam = state.teams[state.myTeamId];
+  if (!myTeam) return;
+  if (myTeam.players.length >= MAX_PLAYERS_PER_TEAM) { showNotif('Squad full! (Max 11 players)', 'error'); return; }
+
+  const player = state.playerQueue[state.currentIdx];
+  if (!player) return;
+  const basePrice = BASE_PRICES[player.c];
+  const expectedBid = state.currentBid === 0 ? basePrice : state.currentBid + BID_INCREMENT;
+
+  if (myTeam.purse < expectedBid) { showNotif('Insufficient purse!', 'error'); return; }
+  if (state.currentBidder === state.myTeamId) { showNotif("You're already the highest bidder!", 'info'); return; }
+
+  const bidMsg = {
+    type: 'BID_PLACED',
+    teamId: state.myTeamId,
+    amount: expectedBid,
+    playerIdx: state.currentIdx,
+    timestamp: Date.now()
+  };
+
+  // Always process locally (handles solo + broadcast for multi-tab)
+  processBid(bidMsg);
+  if (channel) broadcast(bidMsg);
+};
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+initPreview();
+</script>
+</body>
+</html>
